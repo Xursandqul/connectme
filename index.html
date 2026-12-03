@@ -144,13 +144,63 @@ async function searchUsers(){
  if(error){list.textContent=error.message;return}
  list.innerHTML='';
  (data||[]).filter(u=>u.id!==currentUser.id).forEach(u=>{
-  list.innerHTML+=`<div class="item"><div class="avatar">${u.username[0].toUpperCase()}</div><div class="name">${u.username}</div></div>`;
+list.innerHTML+=`<div class="item" onclick='openChat("${c.id}", ${JSON.stringify(c.title||"Shaxsiy chat")})'><div class="avatar">${c.type==='group'?'👥':c.type==='channel'?'📢':'C'}</div><div><div class="name">${c.title||'Shaxsiy chat'}</div><div class="small">${c.type}</div></div></div>`;
  });
 }
 async function logout(){await sb.auth.signOut();location.reload()}
 sb.auth.getSession().then(({data})=>{
  if(data.session){currentUser=data.session.user;openApp()}
 });
+async function openChat(chatId, chatTitle) {
+  const list = document.getElementById('list');
+  list.innerHTML = `
+    <div style="padding:12px">
+      <button onclick="loadChats()">← Chatlar</button>
+      <h3>${chatTitle}</h3>
+      <div id="messages" style="min-height:55vh;max-height:60vh;overflow:auto"></div>
+      <div style="display:flex;gap:6px;margin-top:12px">
+        <input id="messageText" placeholder="Xabar yozing..." style="flex:1">
+        <button onclick="sendChatMessage('${chatId}')">➤</button>
+      </div>
+    </div>`;
+  await loadChatMessages(chatId);
+}
+
+async function loadChatMessages(chatId) {
+  const {data,error} = await sb.from('chat_messages')
+    .select('id,sender_id,content,created_at')
+    .eq('chat_id',chatId)
+    .order('created_at',{ascending:true});
+  const area = document.getElementById('messages');
+  if (!area) return;
+  if (error) { area.textContent = error.message; return; }
+  area.innerHTML = (data || []).map(m => `
+    <div style="padding:9px;margin:7px 0;background:${m.sender_id===currentUser.id?'#d9fdd3':'#eee'};border-radius:10px">
+      ${escapeChatText(m.content)}
+    </div>`).join('');
+  area.scrollTop = area.scrollHeight;
+}
+
+function escapeChatText(value) {
+  const d = document.createElement('div');
+  d.textContent = value || '';
+  return d.innerHTML;
+}
+
+async function sendChatMessage(chatId) {
+  const input = document.getElementById('messageText');
+  const content = input.value.trim();
+  if (!content) return;
+  const {error} = await sb.from('chat_messages').insert({
+    chat_id: chatId,
+    sender_id: currentUser.id,
+    content
+  });
+  if (error) { alert(error.message); return; }
+  input.value = '';
+  await loadChatMessages(chatId);
+}
+ 
 </script>
 </body>
 </html>
