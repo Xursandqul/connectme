@@ -101,15 +101,7 @@ function openApp(){
  document.getElementById('app').style.display='block';
  loadChats();
 }
-async function loadChats(){
- const {data,error}=await sb.from('chat_members').select('chat_id,role,chats(id,title,type,created_at)');
- const list=document.getElementById('list');
- if(error){list.innerHTML='<p>Chatlarni yuklashda xato: '+error.message+'</p>';return}
- list.innerHTML='';
- (data||[]).forEach(m=>{
-  const c=m.chats;
-  if(!c)return;
-  list.innerHTML+=`<div class="item"><div class="avatar">${c.type==='group'?'👥':c.type==='channel'?'📢':'C'}</div><div><div class="name">${c.title||'Shaxsiy chat'}</div><div class="small">${c.type}</div></div></div>`;
+async function loadChats(){list.innerHTML+=`<div class="item" onclick="openChat('${c.id}')"><div class="avatar">${c.type==='group'?'👥':c.type==='channel'?'📢':'C'}</div><div><div class="name">${c.title||'Shaxsiy chat'}</div><div class="small">${c.type}</div></div></div>`;
  });
 }
 function showTab(tab,btn){
@@ -151,7 +143,7 @@ async function logout(){await sb.auth.signOut();location.reload()}
 sb.auth.getSession().then(({data})=>{
  if(data.session){currentUser=data.session.user;openApp()}
 });
-async function openChat(chatId, chatTitle) {
+async function openChat(chatId, chatTitle='Guruh') {
   const list = document.getElementById('list');
   list.innerHTML = `
     <div style="padding:12px">
