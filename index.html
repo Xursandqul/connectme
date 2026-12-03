@@ -1,120 +1,260 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ConnectMe</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#edf2f8;font-family:Arial,sans-serif;color:#172337}
-.app{max-width:480px;margin:auto;min-height:100vh;background:white;position:relative;padding-bottom:70px}
-header{background:#1677d2;color:white;padding:22px 18px}
-header h1{margin:0;font-size:25px}
-header p{margin:6px 0 0;font-size:13px}
-.search{padding:15px}
-.search input{width:100%;padding:13px;border:0;border-radius:12px;background:#f0f3f7;font-size:15px}
-.tabs{display:flex;justify-content:space-around;padding:12px;border-bottom:1px solid #eee;color:#64748b}
-.tabs span:first-child{color:#1677d2;font-weight:bold}
-.chat{display:flex;align-items:center;padding:15px;border-bottom:1px solid #f0f0f0;gap:12px;cursor:pointer}
-.avatar{width:48px;height:48px;border-radius:50%;background:#dceaff;color:#1677d2;display:grid;place-items:center;font-size:19px;font-weight:bold}
-.info{flex:1}
-.info b{font-size:15px}
-.info p{margin:5px 0 0;color:#8491a3;font-size:13px}
-.time{font-size:11px;color:#8491a3}
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:white;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:14px 4px}
-nav button{border:0;background:none;color:#718096;font-size:12px}
-nav button.active{color:#1677d2;font-weight:bold}
-#conversation{display:none;padding:15px}
-.back{border:0;background:#edf4ff;padding:10px;border-radius:8px;color:#1677d2}
-#messages{height:55vh;overflow:auto;padding:12px 0}
-.bubble{background:#eaf2ff;padding:12px;margin:9px 0;border-radius:12px;max-width:80%;width:fit-content}
-.mine{background:#1677d2;color:white;margin-left:auto}
-.send{display:flex;gap:7px}
-.send input{flex:1;min-width:0;padding:12px;border:1px solid #ddd;border-radius:10px}
-.send button{background:#1677d2;color:white;border:0;border-radius:10px;padding:12px}
+body{margin:0;font-family:Arial;background:#eef2f7;color:#172033}
+header{background:#1769aa;color:white;padding:17px;font-size:23px;font-weight:bold}
+main{max-width:850px;margin:20px auto;padding:12px}
+.panel{background:white;border-radius:12px;padding:16px;margin-bottom:12px}
+input,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ccd4df;border-radius:8px;font-size:16px}
+button{background:#1769aa;color:white;border:0;font-weight:bold}
+button.secondary{background:#65758b}
+#app{display:none}
+#contacts{max-height:230px;overflow:auto}
+.person{padding:12px;border-bottom:1px solid #e5e9ef;cursor:pointer}
+.person:hover{background:#edf5fc}
+#messages{height:300px;overflow:auto;background:#f5f7fa;padding:10px;border-radius:8px}
+.msg{background:#dcecff;padding:9px 12px;border-radius:10px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
+.mine{background:#d9f5df;margin-left:auto}
+.small{font-size:13px;color:#68778b}
+#chatTitle{font-weight:bold;margin:10px 0}
+.row{display:flex;gap:7px}
+.row input{flex:1;min-width:0}
+.row button{width:100px}
 </style>
 </head>
 <body>
-<div class="app">
-<header>
-<h1>ConnectMe</h1>
-<p>Butun dunyo bilan bog‘laning</p>
-</header>
+<header>ConnectMe</header>
+<main>
+  <section id="auth" class="panel">
+    <h2>ConnectMe ga xush kelibsiz</h2>
+    <input id="email" type="email" placeholder="Email manzilingiz">
+    <input id="password" type="password" placeholder="Parol (kamida 6 belgi)">
+    <input id="username" placeholder="Username (masalan: ali2026)">
+    <button id="signup">Ro‘yxatdan o‘tish</button>
+    <button id="login" class="secondary">Tizimga kirish</button>
+    <p id="authInfo" class="small"></p>
+  </section>
 
-<div id="home">
-<div class="search">
-<input id="search" placeholder="Qidirish..." oninput="filterChats()">
-</div>
-<div class="tabs">
-<span>Chatlar</span><span>Guruhlar</span><span>Kontaktlar</span>
-</div>
-<div id="chats">
-<div class="chat" onclick="openChat('Ali')">
-<div class="avatar">A</div>
-<div class="info"><b>Ali</b><p>Salom! Qalaysiz?</p></div>
-<div class="time">09:30</div>
-</div>
-<div class="chat" onclick="openChat('Vali')">
-<div class="avatar">V</div>
-<div class="info"><b>Vali</b><p>Rasm yubordi</p></div>
-<div class="time">Kecha</div>
-</div>
-<div class="chat" onclick="openChat('Do‘stlar guruhi')">
-<div class="avatar">D</div>
-<div class="info"><b>Do‘stlar guruhi</b><p>Yangi xabarlar</p></div>
-<div class="time">Kecha</div>
-</div>
-</div>
-</div>
-
-<div id="conversation">
-<button class="back" onclick="goBack()">← Orqaga</button>
-<h3 id="chatName">Chat</h3>
-<div id="messages"></div>
-<div class="send">
-<input id="message" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button onclick="sendMessage()">Yuborish</button>
-</div>
-</div>
-
-<nav>
-<button class="active" onclick="showHome()">💬<br>Chatlar</button>
-<button onclick="alert('Kontaktlar keyingi bosqichda')">👥<br>Kontaktlar</button>
-<button onclick="alert('Sozlamalar keyingi bosqichda')">⚙️<br>Sozlamalar</button>
-</nav>
-</div>
+  <section id="app">
+    <div class="panel">
+      <div class="row">
+        <div id="myName" style="padding:12px;flex:1"></div>
+        <button id="logout" class="secondary">Chiqish</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Foydalanuvchilar</h3>
+      <input id="search" placeholder="Username bo‘yicha qidirish">
+      <div id="contacts"></div>
+    </div>
+    <div class="panel">
+      <div id="chatTitle">Xabar yozish uchun foydalanuvchini tanlang</div>
+      <div id="messages"></div>
+      <div class="row">
+        <input id="messageInput" placeholder="Xabaringiz..." disabled>
+        <button id="send" disabled>Yuborish</button>
+      </div>
+      <button id="refresh" class="secondary">Xabarlarni yangilash</button>
+    </div>
+  </section>
+</main>
 
 <script>
-let currentChat='';
-function openChat(name){
-currentChat=name;
-document.getElementById('home').style.display='none';
-document.getElementById('conversation').style.display='block';
-document.getElementById('chatName').textContent=name;
-document.getElementById('messages').innerHTML='';
+const SUPABASE_URL = "https://vguhwdzbbojxytdzpxcb.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_U2My3EJq7jRD8XZWmbTUnQ_JThHqvVf";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let myProfile = null;
+let activePerson = null;
+let allPeople = [];
+
+const $ = id => document.getElementById(id);
+
+function showInfo(message) {
+  $("authInfo").textContent = message;
 }
-function goBack(){
-document.getElementById('conversation').style.display='none';
-document.getElementById('home').style.display='block';
+
+function safe(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
 }
-function showHome(){goBack()}
-function sendMessage(){
-let input=document.getElementById('message');
-if(!input.value.trim())return;
-let msg=document.createElement('div');
-msg.className='bubble mine';
-msg.textContent=input.value;
-document.getElementById('messages').appendChild(msg);
-input.value='';
-document.getElementById('messages').scrollTop=999999;
+
+async function signup() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const username = $("username").value.trim().replace(/^@/, "");
+
+  if (!email || !password || !username) {
+    showInfo("Email, parol va username kiriting.");
+    return;
+  }
+  if (password.length < 6) {
+    showInfo("Parol kamida 6 belgidan iborat bo‘lsin.");
+    return;
+  }
+
+  showInfo("Ro‘yxatdan o‘tilmoqda...");
+  const {data, error} = await sb.auth.signUp({
+    email,
+    password,
+    options: {data: {username}}
+  });
+
+  if (error) return showInfo(error.message);
+
+  if (!data.session) {
+    showInfo("Tasdiqlash xati emailingizga yuborildi. Emailingizni tasdiqlang, keyin tizimga kiring.");
+  } else {
+    showInfo("Ro‘yxatdan o‘tildi!");
+    await startApp(data.user);
+  }
 }
-function filterChats(){
-let q=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.chat').forEach(c=>{
-c.style.display=c.innerText.toLowerCase().includes(q)?'flex':'none';
+
+async function login() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  showInfo("Kirilmoqda...");
+  const {data, error} = await sb.auth.signInWithPassword({email, password});
+
+  if (error) return showInfo(error.message);
+  await startApp(data.user);
+}
+
+async function startApp(user) {
+  currentUser = user;
+  $("auth").style.display = "none";
+  $("app").style.display = "block";
+
+  const {data: profile, error} = await sb
+    .from("profiles")
+    .select("id, username")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    $("myName").textContent = "Profilni yuklashda xatolik: " + error.message;
+    return;
+  }
+
+  myProfile = profile;
+  $("myName").textContent = "Siz: @" + profile.username;
+  await loadPeople();
+}
+
+async function loadPeople() {
+  const {data, error} = await sb
+    .from("profiles")
+    .select("id, username")
+    .neq("id", currentUser.id)
+    .order("username");
+
+  if (error) {
+    $("contacts").textContent = "Foydalanuvchilarni yuklashda xatolik: " + error.message;
+    return;
+  }
+
+  allPeople = data || [];
+  renderPeople();
+}
+
+function renderPeople() {
+  const term = $("search").value.trim().toLowerCase();
+  const people = allPeople.filter(p => p.username.toLowerCase().includes(term));
+
+  $("contacts").innerHTML = people.length
+    ? people.map(p => `<div class="person" data-id="${safe(p.id)}">@${safe(p.username)}</div>`).join("")
+    : "<p class='small'>Foydalanuvchi topilmadi.</p>";
+
+  document.querySelectorAll(".person").forEach(el => {
+    el.addEventListener("click", () => {
+      const person = allPeople.find(p => p.id === el.dataset.id);
+      if (person) openChat(person);
+    });
+  });
+}
+
+async function openChat(person) {
+  activePerson = person;
+  $("chatTitle").textContent = "@" + person.username + " bilan suhbat";
+  $("messageInput").disabled = false;
+  $("send").disabled = false;
+  await loadMessages();
+}
+
+async function loadMessages() {
+  if (!activePerson) return;
+
+  const filter = `and(sender_id.eq.${currentUser.id},receiver_id.eq.${activePerson.id}),and(sender_id.eq.${activePerson.id},receiver_id.eq.${currentUser.id})`;
+
+  const {data, error} = await sb
+    .from("messages")
+    .select("id, sender_id, receiver_id, content, created_at")
+    .or(filter)
+    .order("created_at", {ascending:true});
+
+  if (error) {
+    $("messages").textContent = "Xabarlarni yuklashda xatolik: " + error.message;
+    return;
+  }
+
+  $("messages").innerHTML = (data || []).map(m => {
+    const mine = m.sender_id === currentUser.id;
+    return `<div class="msg ${mine ? "mine" : ""}">${safe(m.content)}<div class="small">${new Date(m.created_at).toLocaleString("uz-UZ")}</div></div>`;
+  }).join("");
+
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+async function sendMessage() {
+  if (!activePerson) return;
+
+  const content = $("messageInput").value.trim();
+  if (!content) return;
+
+  $("send").disabled = true;
+  const {error} = await sb.from("messages").insert({
+    sender_id: currentUser.id,
+    receiver_id: activePerson.id,
+    content
+  });
+  $("send").disabled = false;
+
+  if (error) {
+    alert("Xabar yuborilmadi: " + error.message);
+    return;
+  }
+
+  $("messageInput").value = "";
+  await loadMessages();
+}
+
+$("signup").addEventListener("click", signup);
+$("login").addEventListener("click", login);
+$("send").addEventListener("click", sendMessage);
+$("search").addEventListener("input", renderPeople);
+$("refresh").addEventListener("click", loadMessages);
+$("messageInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMessage();
 });
-}
+
+$("logout").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  location.reload();
+});
+
+sb.auth.getSession().then(({data}) => {
+  if (data.session) startApp(data.session.user);
+});
 </script>
 </body>
 </html>
