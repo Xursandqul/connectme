@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectMe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f8;font-family:Arial,sans-serif;color:#172337}
+.app{max-width:480px;margin:auto;min-height:100vh;background:white;position:relative;padding-bottom:70px}
+header{background:#1677d2;color:white;padding:22px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin:6px 0 0;font-size:13px}
+.search{padding:15px}
+.search input{width:100%;padding:13px;border:0;border-radius:12px;background:#f0f3f7;font-size:15px}
+.tabs{display:flex;justify-content:space-around;padding:12px;border-bottom:1px solid #eee;color:#64748b}
+.tabs span:first-child{color:#1677d2;font-weight:bold}
+.chat{display:flex;align-items:center;padding:15px;border-bottom:1px solid #f0f0f0;gap:12px;cursor:pointer}
+.avatar{width:48px;height:48px;border-radius:50%;background:#dceaff;color:#1677d2;display:grid;place-items:center;font-size:19px;font-weight:bold}
+.info{flex:1}
+.info b{font-size:15px}
+.info p{margin:5px 0 0;color:#8491a3;font-size:13px}
+.time{font-size:11px;color:#8491a3}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:white;border-top:1px solid #eee;display:flex;justify-content:space-around;padding:14px 4px}
+nav button{border:0;background:none;color:#718096;font-size:12px}
+nav button.active{color:#1677d2;font-weight:bold}
+#conversation{display:none;padding:15px}
+.back{border:0;background:#edf4ff;padding:10px;border-radius:8px;color:#1677d2}
+#messages{height:55vh;overflow:auto;padding:12px 0}
+.bubble{background:#eaf2ff;padding:12px;margin:9px 0;border-radius:12px;max-width:80%;width:fit-content}
+.mine{background:#1677d2;color:white;margin-left:auto}
+.send{display:flex;gap:7px}
+.send input{flex:1;min-width:0;padding:12px;border:1px solid #ddd;border-radius:10px}
+.send button{background:#1677d2;color:white;border:0;border-radius:10px;padding:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>ConnectMe</h1>
+<p>Butun dunyo bilan bog‘laning</p>
+</header>
+
+<div id="home">
+<div class="search">
+<input id="search" placeholder="Qidirish..." oninput="filterChats()">
+</div>
+<div class="tabs">
+<span>Chatlar</span><span>Guruhlar</span><span>Kontaktlar</span>
+</div>
+<div id="chats">
+<div class="chat" onclick="openChat('Ali')">
+<div class="avatar">A</div>
+<div class="info"><b>Ali</b><p>Salom! Qalaysiz?</p></div>
+<div class="time">09:30</div>
+</div>
+<div class="chat" onclick="openChat('Vali')">
+<div class="avatar">V</div>
+<div class="info"><b>Vali</b><p>Rasm yubordi</p></div>
+<div class="time">Kecha</div>
+</div>
+<div class="chat" onclick="openChat('Do‘stlar guruhi')">
+<div class="avatar">D</div>
+<div class="info"><b>Do‘stlar guruhi</b><p>Yangi xabarlar</p></div>
+<div class="time">Kecha</div>
+</div>
+</div>
+</div>
+
+<div id="conversation">
+<button class="back" onclick="goBack()">← Orqaga</button>
+<h3 id="chatName">Chat</h3>
+<div id="messages"></div>
+<div class="send">
+<input id="message" placeholder="Xabar yozing..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="sendMessage()">Yuborish</button>
+</div>
+</div>
+
+<nav>
+<button class="active" onclick="showHome()">💬<br>Chatlar</button>
+<button onclick="alert('Kontaktlar keyingi bosqichda')">👥<br>Kontaktlar</button>
+<button onclick="alert('Sozlamalar keyingi bosqichda')">⚙️<br>Sozlamalar</button>
+</nav>
+</div>
+
+<script>
+let currentChat='';
+function openChat(name){
+currentChat=name;
+document.getElementById('home').style.display='none';
+document.getElementById('conversation').style.display='block';
+document.getElementById('chatName').textContent=name;
+document.getElementById('messages').innerHTML='';
+}
+function goBack(){
+document.getElementById('conversation').style.display='none';
+document.getElementById('home').style.display='block';
+}
+function showHome(){goBack()}
+function sendMessage(){
+let input=document.getElementById('message');
+if(!input.value.trim())return;
+let msg=document.createElement('div');
+msg.className='bubble mine';
+msg.textContent=input.value;
+document.getElementById('messages').appendChild(msg);
+input.value='';
+document.getElementById('messages').scrollTop=999999;
+}
+function filterChats(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.chat').forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(q)?'flex':'none';
+});
+}
+</script>
+</body>
+</html>
